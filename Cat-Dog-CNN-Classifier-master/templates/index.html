@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Classify.AI: A state-of-the-art Convolutional Neural Network (CNN) classifier for cats and dogs. Upload images and get instant predictions.">
+    <title>Classify.AI - Cat vs Dog CNN Classifier</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Animated Glowing Orbs Background -->
+    <div class="blob-container">
+        <div class="blob blob-purple" id="blobPurple"></div>
+        <div class="blob blob-cyan" id="blobCyan"></div>
+        <div class="blob blob-coral" id="blobCoral"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fa-solid fa-shapes"></i></span>
+                    <span class="logo-text">Classify<span class="logo-highlight">.AI</span></span>
+                </div>
+                <div class="assignment-title">ML Assignment 1</div>
+            </div>
+            
+            <div class="student-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Name</span>
+                    <span class="meta-value">Harrick Christo JP</span>
+                </div>
+                <span class="meta-divider">|</span>
+                <div class="meta-item">
+                    <span class="meta-label">Reg No</span>
+                    <span class="meta-value">312324243074</span>
+                </div>
+                <span class="meta-divider">|</span>
+                <div class="meta-item">
+                    <span class="meta-label">Roll No</span>
+                    <span class="meta-value">24AD339</span>
+                </div>
+                <div class="header-badge">
+                    <span class="pulse-dot"></span>
+                    Active
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Card Container -->
+        <main class="main-content">
+            <div class="dashboard-grid">
+                <!-- Left panel: Upload and Interact -->
+                <div class="panel upload-panel">
+                    <div class="panel-header">
+                        <h2>Image Classifier</h2>
+                        <p>Upload a dog or cat image to see the model's prediction.</p>
+                    </div>
+
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="imageInput" accept="image/*" class="file-input">
+                        
+                        <div class="drop-zone-content" id="dropZonePrompt">
+                            <div class="upload-icon-wrapper">
+                                <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                            </div>
+                            <h3>Drag & drop here</h3>
+                            <p>or <span class="browse-link">browse computer</span></p>
+                            <span class="file-format-info">Supports JPEG, JPG, PNG (automatically resized to 64x64)</span>
+                        </div>
+
+                        <div class="preview-container hidden" id="previewContainer">
+                            <div class="image-frame">
+                                <img id="previewImage" src="" alt="Uploaded image preview">
+                                <div class="scan-overlay hidden" id="scanOverlay">
+                                    <div class="scan-laser" id="scanLaser"></div>
+                                </div>
+                            </div>
+                            <button class="remove-btn" id="removeBtn" title="Remove image">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="action-btn" id="classifyBtn" disabled>
+                        <span>Analyze Image</span>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </div>
+
+                <!-- Right panel: Neural Network Analysis & Results -->
+                <div class="panel results-panel">
+                    <div class="panel-header">
+                        <h2>Network Inference</h2>
+                        <p>Real-time prediction metrics and output confidence.</p>
+                    </div>
+
+                    <!-- Idle / Placeholder State -->
+                    <div class="results-idle" id="resultsIdle">
+                        <div class="brain-icon-wrapper">
+                            <i class="fa-solid fa-brain brain-icon"></i>
+                        </div>
+                        <h3>Awaiting Input</h3>
+                        <p>Select and analyze an image to activate the prediction layers.</p>
+                        
+                        <div class="tech-lines">
+                            <div class="line"></div>
+                            <div class="line"></div>
+                        </div>
+                    </div>
+
+                    <!-- Loading / Processing State -->
+                    <div class="results-loading hidden" id="resultsLoading">
+                        <div class="spinner-wrapper">
+                            <div class="double-spin"></div>
+                            <div class="inner-spin-label">INFERENCE</div>
+                        </div>
+                        <h3>Processing Features...</h3>
+                        <p>Extracting shapes, edges, and texture maps using 2D Convolution layers.</p>
+                    </div>
+
+                    <!-- Predictions Ready State -->
+                    <div class="results-container hidden" id="resultsContainer">
+                        <!-- Animal Highlight Card -->
+                        <div class="class-card animate-in-up" id="classCard">
+                            <div class="animal-avatar" id="avatarWrapper">
+                                <i class="fa-solid fa-dog" id="animalIcon"></i>
+                            </div>
+                            <div class="class-info">
+                                <span class="label-heading">Detected Subject</span>
+                                <h1 class="detected-label" id="resultLabel">DOG</h1>
+                            </div>
+                        </div>
+
+                        <!-- Progress Ring / Confidence Metric -->
+                        <div class="metric-section animate-in-up delay-1">
+                            <div class="metric-header">
+                                <span>Prediction Confidence</span>
+                                <span class="metric-value font-mono" id="resultConfidence">97.56%</span>
+                            </div>
+                            <div class="confidence-bar-bg">
+                                <div class="confidence-bar-fill" id="confidenceBar"></div>
+                            </div>
+                        </div>
+
+                        <!-- Mini Architecture Flow -->
+                        <div class="flow-section animate-in-up delay-2">
+                            <h4 class="section-title">Activation Layers</h4>
+                            <div class="layers-flow">
+                                <div class="layer-step active">
+                                    <span class="step-num">L1</span>
+                                    <span class="step-name">Conv2D</span>
+                                </div>
+                                <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                                <div class="layer-step active">
+                                    <span class="step-num">L2</span>
+                                    <span class="step-name">MaxPool</span>
+                                </div>
+                                <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                                <div class="layer-step active">
+                                    <span class="step-num">L3</span>
+                                    <span class="step-name">Dense</span>
+                                </div>
+                                <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                                <div class="layer-step active finish">
+                                    <span class="step-num">Out</span>
+                                    <span class="step-name">Sigmoid</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Insight Note -->
+                        <div class="insight-box animate-in-up delay-3" id="insightBox">
+                            <div class="insight-icon"><i class="fa-solid fa-bolt"></i></div>
+                            <div class="insight-text">
+                                <strong>Classification Report:</strong> 
+                                <span id="insightText">The model has extracted distinct features indicating canine traits like floppy ears and snout morphology.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="app-footer">
+            <p>Built with Keras, TensorFlow 2.x & Flask. Model validation accuracy: 97.56%.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
